@@ -10,7 +10,7 @@ App.tsx              provedores e rotas por estado (apresentação → configura
 src/
   screens/           uma tela por arquivo
   components/        ui.tsx (base), Toast, AlfieAvatar, SessionRow, PreparingCard
-  hooks/             usePracticeStarter: vaga → perguntas → navegação
+  hooks/             usePracticeStarter (vaga → perguntas → navegação), useSessionExit (sair e concluir)
   services/          gemini.ts: só HTTP
   prompts/           todos os prompts
   lib/               regras puras, cada uma com teste em lib/__tests__
@@ -74,6 +74,7 @@ npx expo export --platform web
 ## Armadilhas
 
 - Tela não troca depois de salvar a chave → as rotas dependem de `hasApiKey`; confira se `saveApiKey` terminou sem erro.
+- Aviso de saída aparece ao concluir → `usePreventRemove` só relê a condição quando a tela renderiza; use estado, não ref, e navegue num efeito (veja `useSessionExit`).
 - `Alert.alert` com botões não faz nada na web → use `confirm()`.
 - `npx expo install --check` falha no CI → alguma dependência fora da versão do SDK 53; rode `npx expo install --fix`.
 - `app.json` e `.release-please-manifest.json` ficam fora do Prettier → o release-please reescreve os dois a cada versão com a formatação dele; mantenha o `app.json` legível à mão.

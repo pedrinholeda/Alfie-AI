@@ -1,10 +1,9 @@
 /** Quiz de múltipla escolha com explicação após cada resposta. */
-import { usePreventRemove } from '@react-navigation/native';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { AppHeader, Button, Card, Icon, Pill, ProgressBar, Screen } from '../components/ui';
-import { confirm } from '../lib/confirm';
+import { useSessionExit } from '../hooks/useSessionExit';
 import { createId, quizScore } from '../lib/history';
 import { useHistory } from '../state/history';
 import { useTheme } from '../theme';
@@ -21,20 +20,16 @@ export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<QuizAnswer[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const done = useRef(false);
 
   const question = questions[index];
   const isLast = index === questions.length - 1;
   const answered = selected !== null;
   const correctSoFar = answers.filter((a) => a.selected === a.question.correctAnswer).length;
 
-  usePreventRemove(!done.current && (answers.length > 0 || answered), ({ data }) => {
-    void confirm({
-      title: 'Sair do quiz?',
-      message: 'O progresso desta sessão será perdido.',
-      confirmLabel: 'Sair',
-      destructive: true,
-    }).then((ok) => ok && navigation.dispatch(data.action));
+  const openResults = useSessionExit(navigation, {
+    hasProgress: answers.length > 0 || answered,
+    title: 'Sair do quiz?',
+    message: 'O progresso desta sessão será perdido.',
   });
 
   const next = async () => {
@@ -56,8 +51,7 @@ export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
       requirements,
       jobText,
     });
-    done.current = true;
-    navigation.replace('Results', { sessionId: id, fresh: true });
+    openResults(id);
   };
 
   return (

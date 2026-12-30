@@ -45,6 +45,7 @@ flowchart TB
 | `src/screens/History.tsx`         | lista com filtro e média                                                                                          |
 | `src/screens/Settings.tsx`        | nome, chave, tamanho das sessões, tema, dados, sobre                                                              |
 | `src/hooks/usePracticeStarter.ts` | lê a vaga, gera perguntas e navega; cancelável                                                                    |
+| `src/hooks/useSessionExit.ts`     | confirma a saída com progresso e abre o resultado depois de salvar                                                |
 | `src/services/gemini.ts`          | cliente HTTP: chave no cabeçalho, modo JSON, tempo limite, novas tentativas, troca de modelo                      |
 | `src/prompts/index.ts`            | todos os prompts                                                                                                  |
 | `src/lib/normalize.ts`            | confere e limpa cada resposta do modelo                                                                           |
@@ -98,9 +99,9 @@ As chaves `@AlfieApp:*` da versão 1.0 são migradas e apagadas na primeira aber
 ## Testes
 
 `npm test` roda o Jest com o preset `jest-expo`. Os testes cobrem tudo em `src/lib`, os prompts
-e o cliente do Gemini (com `fetch` simulado). As telas ainda não têm teste automatizado; elas
-foram conferidas de ponta a ponta na web com o Gemini simulado, nos dois temas, no celular e
-no desktop.
+e o cliente do Gemini (com `fetch` simulado). Das telas, só a conclusão e a saída da entrevista
+e do quiz têm teste automatizado, dentro do navegador real. O resto foi conferido de ponta a
+ponta na web com o Gemini simulado, nos dois temas, no celular e no desktop.
 
 ## Build
 
