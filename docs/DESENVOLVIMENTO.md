@@ -45,7 +45,7 @@ flowchart TB
 | `src/screens/History.tsx`         | lista com filtro e média                                                                                          |
 | `src/screens/Settings.tsx`        | nome, chave, tamanho das sessões, tema, dados, sobre                                                              |
 | `src/hooks/usePracticeStarter.ts` | lê a vaga, gera perguntas e navega; cancelável                                                                    |
-| `src/hooks/useSessionExit.ts`     | confirma a saída com progresso e abre o resultado depois de salvar                                                |
+| `src/hooks/useSessionExit.ts`     | conclui a sessão e abre o resultado; só confirma a saída se a gravação falhar                                     |
 | `src/services/gemini.ts`          | cliente HTTP: chave no cabeçalho, modo JSON, tempo limite, novas tentativas, troca de modelo                      |
 | `src/prompts/index.ts`            | todos os prompts                                                                                                  |
 | `src/lib/normalize.ts`            | confere e limpa cada resposta do modelo                                                                           |
@@ -54,11 +54,13 @@ flowchart TB
 | `src/lib/errors.ts`               | `AiError` com mensagens para o usuário e regra de nova tentativa                                                  |
 | `src/lib/history.ts`              | notas, estatísticas, limite do histórico e migração da 1.0                                                        |
 | `src/lib/result.ts`               | frase e legenda da nota no resultado, sem falar em prontidão                                                      |
+| `src/lib/activeSession.ts`        | cria, avança e confere a sessão em andamento                                                                      |
 | `src/lib/jobText.ts`              | limpeza do texto da vaga e detecção de link                                                                       |
 | `src/lib/share.ts`                | texto para compartilhar um resultado                                                                              |
 | `src/lib/confirm.ts`              | confirmação que funciona no celular e na web                                                                      |
 | `src/state/app.tsx`               | perfil, ajustes, chave; migração da 1.0 ao abrir                                                                  |
 | `src/state/history.tsx`           | sessões salvas                                                                                                    |
+| `src/state/activeSession.tsx`     | sessão em andamento, gravada a cada passo; uma por vez                                                            |
 | `src/storage/index.ts`            | chaves de armazenamento e cofre seguro                                                                            |
 | `src/theme/index.tsx`             | tokens dos temas claro e escuro, `useTheme`, `useStyles`                                                          |
 | `src/components/ui.tsx`           | `Screen`, `AppHeader`, `Button`, `Card`, `TextField`, `Segmented`, `Pill`, `ScoreBadge`, `EmptyState`, `ErrorBox` |
@@ -70,7 +72,8 @@ flowchart TB
    (`requirementsPrompt`). O resultado passa por `normalizeRequirements`.
 2. Gera as perguntas: na entrevista, técnicas e comportamentais em paralelo; no quiz, um lote.
    O tamanho vem de `config/practice.ts`, conforme o ajuste do usuário.
-3. A tela da prática guarda cada resposta. Na entrevista, cada uma é avaliada
+3. Com as perguntas prontas, a sessão ganha um id e passa a ser gravada a cada passo em
+   `@alfie:activeSession`; o Início oferece continuar. A tela da prática guarda cada resposta. Na entrevista, cada uma é avaliada
    (`answerFeedbackPrompt`) e, no fim, vem a análise final (`finalAnalysisPrompt`). Se a
    análise falhar, a nota é a média das respostas avaliadas.
 4. A sessão vai para o histórico e a tela de resultado abre pelo id. Por isso o resultado é o
@@ -87,21 +90,22 @@ flowchart TB
 
 ## Armazenamento
 
-| chave                | onde                                        | conteúdo                                              |
-| -------------------- | ------------------------------------------- | ----------------------------------------------------- |
-| `alfie.geminiApiKey` | SecureStore (celular) ou localStorage (web) | a chave                                               |
-| `@alfie:profile`     | AsyncStorage                                | `{ name }`                                            |
-| `@alfie:settings`    | AsyncStorage                                | tamanho das sessões, tema, apresentação vista, modelo |
-| `@alfie:history`     | AsyncStorage                                | até 50 sessões completas                              |
-| `@alfie:draft`       | AsyncStorage                                | o último texto de vaga digitado                       |
+| chave                  | onde                                        | conteúdo                                              |
+| ---------------------- | ------------------------------------------- | ----------------------------------------------------- |
+| `alfie.geminiApiKey`   | SecureStore (celular) ou localStorage (web) | a chave                                               |
+| `@alfie:profile`       | AsyncStorage                                | `{ name }`                                            |
+| `@alfie:settings`      | AsyncStorage                                | tamanho das sessões, tema, apresentação vista, modelo |
+| `@alfie:history`       | AsyncStorage                                | até 50 sessões completas                              |
+| `@alfie:activeSession` | AsyncStorage                                | a sessão em andamento, com rascunho e retorno na tela |
+| `@alfie:draft`         | AsyncStorage                                | o último texto de vaga digitado                       |
 
 As chaves `@AlfieApp:*` da versão 1.0 são migradas e apagadas na primeira abertura.
 
 ## Testes
 
 `npm test` roda o Jest com o preset `jest-expo`. Os testes cobrem tudo em `src/lib`, os prompts
-e o cliente do Gemini (com `fetch` simulado). Das telas, só a conclusão e a saída da entrevista
-e do quiz têm teste automatizado, dentro do navegador real. O resto foi conferido de ponta a
+e o cliente do Gemini (com `fetch` simulado). Das telas, a vida da sessão (salvar, sair,
+continuar, substituir e concluir) tem teste automatizado, dentro do navegador real. O resto foi conferido de ponta a
 ponta na web com o Gemini simulado, nos dois temas, no celular e no desktop.
 
 ## Build

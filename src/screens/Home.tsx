@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import AlfieAvatar from '../components/AlfieAvatar';
+import { ContinueCard } from '../components/ContinueCard';
 import { PreparingCard } from '../components/PreparingCard';
 import { SessionRow } from '../components/SessionRow';
 import {
@@ -20,9 +21,11 @@ import {
 import { minJobTextLength, sessionLengths } from '../config/practice';
 import { sampleJob } from '../config/sampleJob';
 import { usePracticeStarter } from '../hooks/usePracticeStarter';
+import { confirm } from '../lib/confirm';
 import { historyStats } from '../lib/history';
 import { isUrl } from '../lib/jobText';
 import { keys } from '../storage';
+import { useActiveSession } from '../state/activeSession';
 import { useApp } from '../state/app';
 import { useHistory } from '../state/history';
 import { useTheme } from '../theme';
@@ -55,6 +58,7 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const theme = useTheme();
   const { name, settings } = useApp();
   const { sessions } = useHistory();
+  const { active, clear } = useActiveSession();
   const starter = usePracticeStarter();
   const [mode, setMode] = useState<PracticeMode>('interview');
   const [jobText, setJobText] = useState('');
@@ -100,6 +104,21 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
     void starter.start(mode, text);
   };
 
+  const resume = () => {
+    if (active?.type === 'interview') navigation.navigate('Interview', { session: active });
+    if (active?.type === 'quiz') navigation.navigate('Quiz', { session: active });
+  };
+
+  const discard = async () => {
+    const ok = await confirm({
+      title: 'Descartar a sessão?',
+      message: 'As respostas dela serão apagadas e não dá para desfazer.',
+      confirmLabel: 'Descartar',
+      destructive: true,
+    });
+    if (ok) await clear();
+  };
+
   return (
     <Screen
       footer={
@@ -137,6 +156,10 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           onPress={() => navigation.navigate('Settings')}
         />
       </View>
+
+      {active && !starter.busy ? (
+        <ContinueCard session={active} onContinue={resume} onDiscard={discard} />
+      ) : null}
 
       {stats.total > 0 ? (
         <View style={{ flexDirection: 'row', gap: theme.spacing.md, marginTop: theme.spacing.xl }}>

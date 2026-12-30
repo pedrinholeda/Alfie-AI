@@ -45,7 +45,7 @@ interface AppState {
   /** Valida e salva a chave. Lança AiError se ela for recusada. */
   saveApiKey: (key: string) => Promise<void>;
   removeApiKey: () => Promise<void>;
-  /** Apaga perfil, chave, ajustes, rascunho e histórico. */
+  /** Apaga perfil, chave, ajustes, rascunho, sessão em andamento e histórico. */
   resetAll: () => Promise<void>;
 }
 
@@ -151,7 +151,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const resetAll = useCallback(async () => {
     await secret.clear();
-    await remove(keys.profile, keys.settings, keys.history, keys.draft, legacyKeys.history);
+    await remove(
+      keys.profile,
+      keys.settings,
+      keys.history,
+      keys.draft,
+      keys.activeSession,
+      legacyKeys.history,
+    );
     gemini.clear();
     setMaskedKey(null);
     setNameState('');

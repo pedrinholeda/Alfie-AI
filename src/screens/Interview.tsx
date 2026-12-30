@@ -1,9 +1,9 @@
 /**
  * Entrevista simulada: uma pergunta por vez, avaliação de cada resposta e análise final.
- * Todas as respostas são guardadas (a versão 1.0 só guardava a última) e a sessão vai para o
+ * Cada passo é gravado no aparelho, para continuar depois de sair, e a sessão vai para o
  * histórico ao terminar.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import AlfieAvatar from '../components/AlfieAvatar';
@@ -21,12 +21,13 @@ import {
   TextField,
 } from '../components/ui';
 import { useSessionExit } from '../hooks/useSessionExit';
+import { advanceInterview, isInterviewComplete } from '../lib/activeSession';
 import { errorMessage } from '../lib/errors';
-import { createId, interviewScore } from '../lib/history';
+import { interviewScore } from '../lib/history';
 import { gemini } from '../services/gemini';
-import { useHistory } from '../state/history';
+import { useActiveSession } from '../state/activeSession';
 import { useTheme } from '../theme';
-import type { Difficulty, FinalAnalysis, InterviewAnswer } from '../types/domain';
+import type { ActiveInterview, Difficulty, FinalAnalysis } from '../types/domain';
 import type { ScreenProps } from '../types/navigation';
 
 export const difficultyLabel: Record<Difficulty, string> = {
@@ -40,26 +41,36 @@ const minAnswerLength = 20;
 export default function InterviewScreen({ navigation, route }: ScreenProps<'Interview'>) {
   const theme = useTheme();
   const toast = useToast();
-  const history = useHistory();
-  const { questions, requirements, jobText } = route.params;
-
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<InterviewAnswer[]>([]);
-  const [draft, setDraft] = useState('');
-  const [current, setCurrent] = useState<InterviewAnswer | null>(null);
+  const { save } = useActiveSession();
+  const [session, setSession] = useState(route.params.session);
   const [evaluating, setEvaluating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [finishing, setFinishing] = useState(false);
 
+  const { questions, requirements, answers, draft, current } = session;
+  const index = answers.length;
   const question = questions[index];
   const isLast = index === questions.length - 1;
-  const answeredCount = answers.length + (current ? 1 : 0);
+  const finishing = isInterviewComplete(session);
 
-  const openResults = useSessionExit(navigation, {
-    hasProgress: answeredCount > 0,
+  const conclude = useSessionExit(navigation, {
+    hasProgress: answers.length > 0 || current !== null || draft.trim().length > 0,
     title: 'Sair da entrevista?',
-    message: 'As respostas desta sessão serão perdidas.',
   });
+
+  // Quem sai no meio de uma chamada pode já ter reaberto ou descartado a sessão: o que chegar
+  // depois é ignorado.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const update = (next: ActiveInterview, options?: { soon?: boolean }) => {
+    setSession(next);
+    save(next, options);
+  };
 
   const submit = async () => {
     const text = draft.trim();
@@ -71,7 +82,7 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
     setEvaluating(true);
     try {
       const feedback = await gemini.evaluateAnswer(requirements, question, text);
-      setCurrent({ question, answer: text, feedback });
+      if (mounted.current) update({ ...session, current: { question, answer: text, feedback } });
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -79,45 +90,37 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
     }
   };
 
-  const finish = async (all: InterviewAnswer[]) => {
-    setFinishing(true);
+  const finish = async () => {
     let analysis: FinalAnalysis | null = null;
-    if (all.some((a) => a.feedback)) {
+    if (answers.some((a) => a.feedback)) {
       try {
-        analysis = await gemini.generateFinalAnalysis(requirements, all);
+        analysis = await gemini.generateFinalAnalysis(requirements, answers);
       } catch (e) {
+        if (!mounted.current) return;
         toast(`Não foi possível gerar a análise final. ${errorMessage(e)}`, 'error');
       }
     }
-    const id = createId();
-    await history.add({
-      id,
+    if (!mounted.current) return;
+    await conclude({
+      id: session.id,
       date: new Date().toISOString(),
       type: 'interview',
-      score: interviewScore(all, analysis?.finalScore),
-      answers: all,
+      score: interviewScore(answers, analysis?.finalScore),
+      answers,
       analysis,
       requirements,
-      jobText,
+      jobText: session.jobText,
     });
-    openResults(id);
   };
 
-  const advance = (entry: InterviewAnswer) => {
-    const all = [...answers, entry];
-    if (isLast) {
-      void finish(all);
-      return;
-    }
-    setAnswers(all);
-    setCurrent(null);
-    setDraft('');
-    setError(null);
-    setIndex(index + 1);
-  };
+  // Num efeito, para valer também ao reabrir uma sessão que parou na análise final.
+  const finishRef = useRef(finish);
+  finishRef.current = finish;
+  useEffect(() => {
+    if (finishing) void finishRef.current();
+  }, [finishing]);
 
-  const skip = () => advance({ question, answer: '', feedback: null });
-
+  const skip = () => update(advanceInterview(session, { question, answer: '', feedback: null }));
   if (finishing) {
     return (
       <Screen scroll={false}>
@@ -139,14 +142,17 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
     <Button
       title={isLast ? 'Ver resultado' : 'Próxima pergunta'}
       icon={isLast ? 'flag-checkered' : 'arrow-right'}
-      onPress={() => advance(current)}
+      onPress={() => update(advanceInterview(session, current))}
     />
   ) : (
     <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
       <Button
         title="Pular"
         variant="secondary"
-        onPress={skip}
+        onPress={() => {
+          setError(null);
+          skip();
+        }}
         disabled={evaluating}
         style={{ flex: 1 }}
       />
@@ -222,7 +228,7 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
             }
             value={draft}
             onChangeText={(t) => {
-              setDraft(t);
+              update({ ...session, draft: t }, { soon: true });
               setError(null);
             }}
             multiline

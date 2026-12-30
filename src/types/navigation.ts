@@ -1,13 +1,13 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import type { InterviewQuestion, JobRequirements, QuizQuestion } from './domain';
+import type { ActiveInterview, ActiveQuiz } from './domain';
 
 export type RootStackParamList = {
   Introduction: undefined;
   Onboarding: undefined;
   Home: undefined;
-  Interview: { requirements: JobRequirements; questions: InterviewQuestion[]; jobText: string };
-  Quiz: { requirements: JobRequirements; questions: QuizQuestion[]; jobText: string };
+  Interview: { session: ActiveInterview };
+  Quiz: { session: ActiveQuiz };
   Results: { sessionId: string; fresh?: boolean };
   History: undefined;
   Settings: undefined;

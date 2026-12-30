@@ -14,14 +14,14 @@ Legenda: `[ ]` pendente · `[~]` em parte · `[x]` feito
 ## Agora — Confiança
 
 - [x] **Textos honestos**: dizer o que vai para o Gemini, de onde vem a nota e quantas perguntas foram respondidas, sem prometer que a pessoa está pronta para a vaga
-- [ ] **Não perder trabalho**: salvar a cada resposta, guardar o rascunho e continuar a sessão depois
+- [x] **Não perder trabalho**: salvar a cada resposta, guardar o rascunho e continuar a sessão depois
 - [ ] **Acessibilidade**: contraste, área de toque e revisão com leitor de tela no Android e no iOS
 - [ ] **Tela pequena**: campo da vaga e mensagens de erro sempre visíveis, sem texto cortado
 
 ## Depois — Qualidade e distribuição
 
 - [ ] **Teste de ponta a ponta no CI**: Playwright contra o `expo export --platform web`, com o Gemini simulado
-- [~] **Teste das telas**: só a conclusão e a saída da entrevista e do quiz têm teste
+- [~] **Teste das telas**: só o caminho da sessão (salvar, sair, continuar e concluir) tem teste
 - [ ] **Conferir no aparelho**: SecureStore, confirmação nativa e o bloqueio de voltar no meio da sessão só foram testados na web
 - [ ] **`eas.json` e build de Android e iOS**, com o `projectId` do EAS real (o de hoje é um texto fixo)
 - [ ] **Publicar a versão web** com o export estático

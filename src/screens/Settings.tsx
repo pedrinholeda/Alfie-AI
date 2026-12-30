@@ -18,6 +18,7 @@ import {
 import { maxHistoryItems, sessionLengths, type SessionLength } from '../config/practice';
 import { confirm } from '../lib/confirm';
 import { errorMessage } from '../lib/errors';
+import { useActiveSession } from '../state/activeSession';
 import { useApp } from '../state/app';
 import { useHistory } from '../state/history';
 import { useTheme, type ThemePreference } from '../theme';
@@ -30,6 +31,7 @@ export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) 
   const toast = useToast();
   const app = useApp();
   const history = useHistory();
+  const activeSession = useActiveSession();
   const [name, setName] = useState(app.name);
   const [newKey, setNewKey] = useState('');
   const [keyError, setKeyError] = useState<string | null>(null);
@@ -71,11 +73,13 @@ export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) 
   const resetAll = async () => {
     const ok = await confirm({
       title: 'Apagar todos os dados?',
-      message: 'Nome, chave, ajustes e histórico serão apagados deste aparelho.',
+      message:
+        'Nome, chave, ajustes, sessão em andamento e histórico serão apagados deste aparelho.',
       confirmLabel: 'Apagar tudo',
       destructive: true,
     });
     if (!ok) return;
+    await activeSession.clear();
     await app.resetAll();
     await history.reload();
   };
@@ -192,9 +196,9 @@ export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) 
       <SectionTitle>Dados</SectionTitle>
       <Card style={{ gap: theme.spacing.md }}>
         <Text style={{ ...theme.type.body, color: theme.colors.textMuted }}>
-          Seu nome, os ajustes e as últimas {maxHistoryItems} sessões ficam salvos neste aparelho. A
-          vaga e as respostas da entrevista são enviadas ao Gemini, do Google, para gerar e avaliar
-          as perguntas. Apagar aqui não apaga o que já foi enviado.
+          Seu nome, os ajustes, a sessão em andamento e as últimas {maxHistoryItems} concluídas
+          ficam salvos neste aparelho. A vaga e as respostas da entrevista são enviadas ao Gemini,
+          do Google, para gerar e avaliar as perguntas. Apagar aqui não apaga o que já foi enviado.
         </Text>
         <Button
           title={`Apagar histórico (${history.sessions.length})`}
