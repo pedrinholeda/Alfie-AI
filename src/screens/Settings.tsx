@@ -15,7 +15,7 @@ import {
   TextField,
   type IconName,
 } from '../components/ui';
-import { sessionLengths, type SessionLength } from '../config/practice';
+import { maxHistoryItems, sessionLengths, type SessionLength } from '../config/practice';
 import { confirm } from '../lib/confirm';
 import { errorMessage } from '../lib/errors';
 import { useApp } from '../state/app';
@@ -60,7 +60,8 @@ export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) 
   const removeKey = async () => {
     const ok = await confirm({
       title: 'Remover a chave?',
-      message: 'Você vai precisar de uma chave nova para continuar praticando.',
+      message:
+        'Para continuar praticando, você vai precisar colar uma chave de novo. Remover daqui não cancela a chave no Google.',
       confirmLabel: 'Remover',
       destructive: true,
     });
@@ -191,8 +192,9 @@ export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) 
       <SectionTitle>Dados</SectionTitle>
       <Card style={{ gap: theme.spacing.md }}>
         <Text style={{ ...theme.type.body, color: theme.colors.textMuted }}>
-          Tudo fica neste aparelho. O texto das vagas e suas respostas são enviados só ao Gemini, do
-          Google, para gerar e avaliar as perguntas.
+          Seu nome, os ajustes e as últimas {maxHistoryItems} sessões ficam salvos neste aparelho. A
+          vaga e as respostas da entrevista são enviadas ao Gemini, do Google, para gerar e avaliar
+          as perguntas. Apagar aqui não apaga o que já foi enviado.
         </Text>
         <Button
           title={`Apagar histórico (${history.sessions.length})`}
