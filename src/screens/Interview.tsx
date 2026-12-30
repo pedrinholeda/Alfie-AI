@@ -3,8 +3,7 @@
  * Todas as respostas são guardadas (a versão 1.0 só guardava a última) e a sessão vai para o
  * histórico ao terminar.
  */
-import { usePreventRemove } from '@react-navigation/native';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import AlfieAvatar from '../components/AlfieAvatar';
@@ -21,7 +20,7 @@ import {
   Screen,
   TextField,
 } from '../components/ui';
-import { confirm } from '../lib/confirm';
+import { useSessionExit } from '../hooks/useSessionExit';
 import { errorMessage } from '../lib/errors';
 import { createId, interviewScore } from '../lib/history';
 import { gemini } from '../services/gemini';
@@ -51,19 +50,15 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
   const [evaluating, setEvaluating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
-  const done = useRef(false);
 
   const question = questions[index];
   const isLast = index === questions.length - 1;
   const answeredCount = answers.length + (current ? 1 : 0);
 
-  usePreventRemove(!done.current && answeredCount > 0, ({ data }) => {
-    void confirm({
-      title: 'Sair da entrevista?',
-      message: 'As respostas desta sessão serão perdidas.',
-      confirmLabel: 'Sair',
-      destructive: true,
-    }).then((ok) => ok && navigation.dispatch(data.action));
+  const openResults = useSessionExit(navigation, {
+    hasProgress: answeredCount > 0,
+    title: 'Sair da entrevista?',
+    message: 'As respostas desta sessão serão perdidas.',
   });
 
   const submit = async () => {
@@ -105,8 +100,7 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
       requirements,
       jobText,
     });
-    done.current = true;
-    navigation.replace('Results', { sessionId: id, fresh: true });
+    openResults(id);
   };
 
   const advance = (entry: InterviewAnswer) => {
