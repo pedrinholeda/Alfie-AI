@@ -4,10 +4,11 @@ import { Pressable, Text, View } from 'react-native';
 
 import { AppHeader, Button, Card, Icon, Pill, ProgressBar, Screen } from '../components/ui';
 import { useSessionExit } from '../hooks/useSessionExit';
-import { createId, quizScore } from '../lib/history';
-import { useHistory } from '../state/history';
+import { advanceQuiz } from '../lib/activeSession';
+import { quizScore } from '../lib/history';
+import { useActiveSession } from '../state/activeSession';
 import { useTheme } from '../theme';
-import type { QuizAnswer } from '../types/domain';
+import type { ActiveQuiz } from '../types/domain';
 import type { ScreenProps } from '../types/navigation';
 import { difficultyLabel } from './Interview';
 
@@ -15,45 +16,42 @@ const letters = ['A', 'B', 'C', 'D', 'E'];
 
 export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
   const theme = useTheme();
-  const history = useHistory();
-  const { questions, requirements, jobText } = route.params;
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<QuizAnswer[]>([]);
-  const [selected, setSelected] = useState<number | null>(null);
+  const { save } = useActiveSession();
+  const [session, setSession] = useState(route.params.session);
 
+  const { questions, answers, selected } = session;
+  const index = answers.length;
   const question = questions[index];
   const isLast = index === questions.length - 1;
   const answered = selected !== null;
   const correctSoFar = answers.filter((a) => a.selected === a.question.correctAnswer).length;
 
-  const openResults = useSessionExit(navigation, {
+  const conclude = useSessionExit(navigation, {
     hasProgress: answers.length > 0 || answered,
     title: 'Sair do quiz?',
-    message: 'O progresso desta sessão será perdido.',
   });
 
-  const next = async () => {
-    if (selected === null) return;
-    const all = [...answers, { question, selected }];
-    if (!isLast) {
-      setAnswers(all);
-      setSelected(null);
-      setIndex(index + 1);
-      return;
-    }
-    const id = createId();
-    await history.add({
-      id,
-      date: new Date().toISOString(),
-      type: 'quiz',
-      score: quizScore(all),
-      answers: all,
-      requirements,
-      jobText,
-    });
-    openResults(id);
+  const update = (next: ActiveQuiz) => {
+    setSession(next);
+    save(next);
   };
 
+  const next = async () => {
+    const advanced = advanceQuiz(session);
+    if (!isLast) {
+      update(advanced);
+      return;
+    }
+    await conclude({
+      id: session.id,
+      date: new Date().toISOString(),
+      type: 'quiz',
+      score: quizScore(advanced.answers),
+      answers: advanced.answers,
+      requirements: session.requirements,
+      jobText: session.jobText,
+    });
+  };
   return (
     <Screen
       header={
@@ -113,7 +111,7 @@ export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
           return (
             <Pressable
               key={`${index}-${i}`}
-              onPress={() => !answered && setSelected(i)}
+              onPress={() => !answered && update({ ...session, selected: i })}
               disabled={answered}
               accessibilityRole="radio"
               accessibilityState={{ checked: isPicked, disabled: answered }}

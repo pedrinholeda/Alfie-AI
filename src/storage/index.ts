@@ -16,6 +16,7 @@ export const keys = {
   settings: `${PREFIX}settings`,
   history: `${PREFIX}history`,
   draft: `${PREFIX}draft`,
+  activeSession: `${PREFIX}activeSession`,
   /** Nome no SecureStore só aceita letras, números, ".", "-" e "_". */
   apiKey: 'alfie.geminiApiKey',
 } as const;

@@ -28,7 +28,7 @@ plano de estudo. Feito para Android, iOS e navegador; por enquanto, testado só 
 - Perguntas técnicas e comportamentais tiradas dos requisitos, da senioridade e das tecnologias da vaga
 - Nota de 0 a 10, estimada pela IA, em cada resposta, com o que funcionou, o que faltou e como melhorar
 - Análise final do desempenho e um plano de estudo em passos
-- Pule perguntas que não quiser responder; sair no meio pede confirmação
+- Pule perguntas que não quiser responder; saia no meio e continue depois, inclusive no quiz
 
 **Quiz técnico**
 

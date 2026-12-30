@@ -14,7 +14,7 @@ src/
   services/          gemini.ts: só HTTP
   prompts/           todos os prompts
   lib/               regras puras, cada uma com teste em lib/__tests__
-  state/             app.tsx (perfil, ajustes, chave) e history.tsx (sessões)
+  state/             app.tsx (perfil, ajustes, chave), history.tsx (sessões) e activeSession.tsx (em andamento)
   storage/           AsyncStorage e SecureStore
   theme/             tokens de cor claro/escuro, useTheme, useStyles
   config/            ajustes sem ler código: modelos, tamanhos de sessão, vaga de exemplo
@@ -74,7 +74,7 @@ npx expo export --platform web
 ## Armadilhas
 
 - Tela não troca depois de salvar a chave → as rotas dependem de `hasApiKey`; confira se `saveApiKey` terminou sem erro.
-- Aviso de saída aparece ao concluir → `usePreventRemove` só relê a condição quando a tela renderiza; use estado, não ref, e navegue num efeito (veja `useSessionExit`).
+- Aviso de saída aparece com a gravação funcionando → `usePreventRemove` só relê a condição quando a tela renderiza; use estado, não ref, e navegue num efeito (veja `useSessionExit`).
 - `Alert.alert` com botões não faz nada na web → use `confirm()`.
 - `npx expo install --check` falha no CI → alguma dependência fora da versão do SDK 53; rode `npx expo install --fix`.
 - `app.json` e `.release-please-manifest.json` ficam fora do Prettier → o release-please reescreve os dois a cada versão com a formatação dele; mantenha o `app.json` legível à mão.

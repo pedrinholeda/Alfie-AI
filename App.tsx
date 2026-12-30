@@ -18,6 +18,7 @@ import OnboardingScreen from './src/screens/Onboarding';
 import QuizScreen from './src/screens/Quiz';
 import ResultsScreen from './src/screens/Results';
 import SettingsScreen from './src/screens/Settings';
+import { ActiveSessionProvider } from './src/state/activeSession';
 import { AppProvider, useApp } from './src/state/app';
 import { HistoryProvider } from './src/state/history';
 import { ThemeProvider, useTheme } from './src/theme';
@@ -109,7 +110,9 @@ export default function App() {
     <SafeAreaProvider>
       <AppProvider>
         <HistoryProvider>
-          <Themed />
+          <ActiveSessionProvider>
+            <Themed />
+          </ActiveSessionProvider>
         </HistoryProvider>
       </AppProvider>
     </SafeAreaProvider>

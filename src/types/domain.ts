@@ -86,5 +86,33 @@ export interface QuizSession extends SessionBase {
   answers: QuizAnswer[];
 }
 
+interface ActiveBase {
+  /** O mesmo id que a sessão terá no histórico. */
+  id: string;
+  requirements: JobRequirements;
+  jobText: string;
+}
+
+/** Entrevista em andamento. A pergunta da vez é a de índice `answers.length`. */
+export interface ActiveInterview extends ActiveBase {
+  type: 'interview';
+  questions: InterviewQuestion[];
+  answers: InterviewAnswer[];
+  /** Texto digitado e ainda não enviado. */
+  draft: string;
+  /** Resposta já avaliada, com o retorno na tela. */
+  current: InterviewAnswer | null;
+}
+
+export interface ActiveQuiz extends ActiveBase {
+  type: 'quiz';
+  questions: QuizQuestion[];
+  answers: QuizAnswer[];
+  /** Opção escolhida na questão da vez. */
+  selected: number | null;
+}
+
+export type ActiveSession = ActiveInterview | ActiveQuiz;
+
 export type PracticeSession = InterviewSession | QuizSession;
 export type PracticeMode = PracticeSession['type'];
