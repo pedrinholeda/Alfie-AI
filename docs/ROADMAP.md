@@ -15,8 +15,8 @@ Legenda: `[ ]` pendente · `[~]` em parte · `[x]` feito
 
 - [x] **Textos honestos**: dizer o que vai para o Gemini, de onde vem a nota e quantas perguntas foram respondidas, sem prometer que a pessoa está pronta para a vaga
 - [x] **Não perder trabalho**: salvar a cada resposta, guardar o rascunho e continuar a sessão depois
-- [ ] **Acessibilidade**: contraste, área de toque e revisão com leitor de tela no Android e no iOS
-- [ ] **Tela pequena**: campo da vaga e mensagens de erro sempre visíveis, sem texto cortado
+- [~] **Acessibilidade**: contraste, área de toque e nomes para o leitor de tela estão prontos; falta a revisão com TalkBack e VoiceOver num aparelho
+- [x] **Tela pequena**: campo da vaga e mensagens de erro sempre visíveis, sem texto cortado
 
 ## Depois — Qualidade e distribuição
 
