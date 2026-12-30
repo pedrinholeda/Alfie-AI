@@ -1,6 +1,6 @@
 /** Componentes de interface reutilizados por todas as telas. */
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -16,10 +16,12 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
+import { useAnnounce } from '../hooks/useAnnounce';
 import { scoreColors, useStyles, useTheme, type Theme } from '../theme';
 
 export type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
+/** Ícone decorativo: o nome acessível vem do texto ou do rótulo de quem o usa. */
 export function Icon({
   name,
   size = 22,
@@ -30,7 +32,12 @@ export function Icon({
   color?: string;
 }) {
   const theme = useTheme();
-  return <MaterialCommunityIcons name={name} size={size} color={color ?? theme.colors.text} />;
+  // O glifo da fonte é um caractere: sem esconder, ele entra no nome do botão.
+  return (
+    <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <MaterialCommunityIcons name={name} size={size} color={color ?? theme.colors.text} />
+    </View>
+  );
 }
 
 /* ---------------------------------------------------------------- Screen */
@@ -41,6 +48,10 @@ interface ScreenProps {
   scroll?: boolean;
   /** Fica preso embaixo, fora da rolagem (botão principal da tela). */
   footer?: React.ReactNode;
+  /** Erro da ação do rodapé. Fica preso junto do botão, para não aparecer fora da vista. */
+  error?: string | null;
+  /** Quando muda, a rolagem volta ao topo (pergunta nova, por exemplo). */
+  scrollKey?: React.Key;
   header?: React.ReactNode;
   edges?: Edge[];
   contentStyle?: StyleProp<ViewStyle>;
@@ -50,13 +61,21 @@ export function Screen({
   children,
   scroll = true,
   footer,
+  error,
+  scrollKey,
   header,
   edges = ['top', 'bottom', 'left', 'right'],
   contentStyle,
 }: ScreenProps) {
   const s = useStyles(screenStyles);
+  const scrollView = useRef<ScrollView>(null);
+  useEffect(() => {
+    scrollView.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollKey]);
+
   const body = scroll ? (
     <ScrollView
+      ref={scrollView}
       contentContainerStyle={[s.scrollContent, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
@@ -74,9 +93,16 @@ export function Screen({
       <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {header}
         {body}
-        {footer ? (
+        {footer || error ? (
           <View style={s.footer}>
-            <View style={s.column}>{footer}</View>
+            <View style={s.column}>
+              {error ? (
+                <ScrollView style={s.error}>
+                  <ErrorBox message={error} />
+                </ScrollView>
+              ) : null}
+              {footer}
+            </View>
           </View>
         ) : null}
       </KeyboardAvoidingView>
@@ -89,6 +115,8 @@ const screenStyles = (t: Theme) => ({
   fill: { flex: 1 },
   padded: { padding: t.spacing.xl },
   scrollContent: { flexGrow: 1, padding: t.spacing.xl, paddingBottom: t.spacing.xxl },
+  // Com letra grande, o erro rola em vez de tomar a tela.
+  error: { maxHeight: 180, flexGrow: 0, marginBottom: t.spacing.md },
   column: { width: '100%' as const, maxWidth: t.maxWidth, alignSelf: 'center' as const },
   footer: {
     paddingHorizontal: t.spacing.xl,
@@ -211,11 +239,14 @@ export function Button({
       onPress={onPress}
       disabled={inactive}
       accessibilityRole="button"
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      accessibilityLabel={title}
+      aria-disabled={inactive}
+      aria-busy={loading}
       style={({ pressed }) => [
         {
           minHeight: 52,
-          paddingHorizontal: theme.spacing.xl,
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.sm,
           borderRadius: theme.radius.md,
           borderWidth: 1,
           borderColor: look.border,
@@ -234,9 +265,50 @@ export function Button({
       ) : (
         <>
           {icon ? <Icon name={icon} size={20} color={look.fg} /> : null}
-          <Text style={{ ...theme.type.label, fontSize: 16, color: look.fg }}>{title}</Text>
+          <Text
+            style={{
+              ...theme.type.label,
+              fontSize: 16,
+              color: look.fg,
+              flexShrink: 1,
+              textAlign: 'center',
+            }}
+          >
+            {title}
+          </Text>
         </>
       )}
+    </Pressable>
+  );
+}
+
+/** Ação secundária só com texto. A área de toque é maior que o texto, sem ocupar mais espaço. */
+export function TextButton({
+  title,
+  label = title,
+  onPress,
+  color,
+}: {
+  title: string;
+  /** Nome lido pelo leitor de tela, quando o texto sozinho não diz o que a ação atinge. */
+  label?: string;
+  onPress: () => void;
+  color?: string;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={{
+        minHeight: 44,
+        minWidth: 44,
+        marginVertical: -theme.spacing.md,
+        justifyContent: 'center',
+      }}
+    >
+      <Text style={{ ...theme.type.label, color: color ?? theme.colors.primary }}>{title}</Text>
     </Pressable>
   );
 }
@@ -289,7 +361,10 @@ export function SectionTitle({ children, action }: { children: string; action?: 
         marginBottom: theme.spacing.md,
       }}
     >
-      <Text style={{ ...theme.type.heading, color: theme.colors.text }} accessibilityRole="header">
+      <Text
+        style={{ ...theme.type.heading, color: theme.colors.text, flexShrink: 1 }}
+        accessibilityRole="header"
+      >
         {children}
       </Text>
       {action}
@@ -334,26 +409,38 @@ export function BulletList({
 
 export const TextField = React.forwardRef<
   TextInput,
-  TextInputProps & { label?: string; hint?: string; error?: string | null }
->(function TextField({ label, hint, error, style, multiline, ...props }, ref) {
+  TextInputProps & {
+    label?: string;
+    hint?: string;
+    error?: string | null;
+    /** Destaca o campo quando a mensagem de erro aparece em outro lugar. */
+    invalid?: boolean;
+  }
+>(function TextField(
+  { label, hint, error, invalid, style, multiline, onFocus, onBlur, ...props },
+  ref,
+) {
   const theme = useTheme();
   const [focused, setFocused] = React.useState(false);
+  useAnnounce(error);
   return (
     <View style={{ gap: theme.spacing.sm }}>
       {label ? (
         <Text style={{ ...theme.type.label, color: theme.colors.text }}>{label}</Text>
       ) : null}
       <TextInput
+        accessibilityLabel={label}
+        {...props}
         ref={ref}
         placeholderTextColor={theme.colors.textSubtle}
         multiline={multiline}
         onFocus={(e) => {
           setFocused(true);
-          props.onFocus?.(e);
+          onFocus?.(e);
         }}
         onBlur={(e) => {
           setFocused(false);
-          props.onBlur?.(e);
+          onBlur?.(e);
         }}
         style={[
           {
@@ -361,11 +448,12 @@ export const TextField = React.forwardRef<
             color: theme.colors.text,
             backgroundColor: theme.colors.surface,
             borderWidth: 1.5,
-            borderColor: error
-              ? theme.colors.danger
-              : focused
-                ? theme.colors.primary
-                : theme.colors.border,
+            borderColor:
+              error || invalid
+                ? theme.colors.danger
+                : focused
+                  ? theme.colors.primary
+                  : theme.colors.controlBorder,
             borderRadius: theme.radius.md,
             paddingHorizontal: theme.spacing.lg,
             paddingVertical: theme.spacing.md,
@@ -374,7 +462,6 @@ export const TextField = React.forwardRef<
           },
           style,
         ]}
-        {...props}
       />
       {error ? (
         <Text
@@ -420,10 +507,12 @@ export function Segmented<T extends string>({
             key={option.value}
             onPress={() => onChange(option.value)}
             accessibilityRole="radio"
-            accessibilityState={{ checked: active }}
+            aria-checked={active}
             style={{
               flex: 1,
-              minHeight: 40,
+              minHeight: 44,
+              borderWidth: 1.5,
+              borderColor: active ? theme.colors.primary : 'transparent',
               borderRadius: theme.radius.sm,
               alignItems: 'center',
               justifyContent: 'center',
@@ -500,6 +589,8 @@ export function ScoreBadge({
   const { fg, bg } = scoreColors(theme, score);
   return (
     <View
+      accessible
+      accessibilityRole="image"
       accessibilityLabel={`Nota ${display ?? score.toFixed(1)}`}
       style={{
         width: size,
@@ -512,7 +603,10 @@ export function ScoreBadge({
         justifyContent: 'center',
       }}
     >
-      <Text style={{ color: fg, fontWeight: '800', fontSize: size * 0.3 }}>
+      <Text
+        maxFontSizeMultiplier={1.2}
+        style={{ color: fg, fontWeight: '800', fontSize: size * 0.3 }}
+      >
         {display ?? score.toFixed(1)}
       </Text>
     </View>
@@ -525,7 +619,11 @@ export function ProgressBar({ progress }: { progress: number }) {
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}
+      accessible
+      accessibilityLabel="Progresso da sessão"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(pct)}
       style={{
         height: 6,
         borderRadius: 3,
@@ -586,12 +684,14 @@ export function EmptyState({
   );
 }
 
-/** Caixa de erro com ação de tentar de novo. */
-export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+/** Caixa de erro. */
+export function ErrorBox({ message }: { message: string }) {
   const theme = useTheme();
+  useAnnounce(message);
   return (
     <View
       accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       style={{
         flexDirection: 'row',
         gap: theme.spacing.md,
@@ -602,14 +702,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
       }}
     >
       <Icon name="alert-circle-outline" color={theme.colors.danger} />
-      <View style={{ flex: 1, gap: theme.spacing.sm }}>
-        <Text style={{ ...theme.type.body, color: theme.colors.text }}>{message}</Text>
-        {onRetry ? (
-          <Pressable onPress={onRetry} accessibilityRole="button">
-            <Text style={{ ...theme.type.label, color: theme.colors.danger }}>Tentar de novo</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      <Text style={{ ...theme.type.body, color: theme.colors.text, flex: 1 }}>{message}</Text>
     </View>
   );
 }

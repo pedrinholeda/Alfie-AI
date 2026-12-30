@@ -1,10 +1,10 @@
 /** Configuração inicial em dois passos: nome e chave do Gemini. */
 import * as Clipboard from 'expo-clipboard';
 import React, { useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
 import AlfieAvatar from '../components/AlfieAvatar';
-import { AppHeader, Button, Icon, Screen, TextField } from '../components/ui';
+import { AppHeader, Button, Icon, Screen, TextButton, TextField } from '../components/ui';
 import { errorMessage } from '../lib/errors';
 import { secret } from '../storage';
 import { devApiKey, useApp } from '../state/app';
@@ -63,6 +63,7 @@ export default function OnboardingScreen() {
       <Screen
         footer={<Button title="Continuar" onPress={submitName} />}
         header={<AppHeader title={stepLabel} />}
+        error={error}
       >
         <View style={{ alignItems: 'center', gap: theme.spacing.lg, marginTop: theme.spacing.xl }}>
           <AlfieAvatar size={104} expression={error ? 'thinking' : 'happy'} />
@@ -86,7 +87,7 @@ export default function OnboardingScreen() {
             autoComplete="given-name"
             returnKeyType="next"
             onSubmitEditing={submitName}
-            error={error}
+            invalid={Boolean(error)}
             autoFocus
           />
         </View>
@@ -97,6 +98,7 @@ export default function OnboardingScreen() {
   return (
     <Screen
       footer={<Button title="Validar e começar" onPress={submitKey} loading={saving} />}
+      error={error}
       header={
         <AppHeader
           title={stepLabel}
@@ -180,17 +182,15 @@ export default function OnboardingScreen() {
           autoCorrect={false}
           autoComplete="off"
           onSubmitEditing={submitKey}
-          error={error}
+          invalid={Boolean(error)}
         />
         <View style={{ flexDirection: 'row', gap: theme.spacing.lg }}>
-          <Pressable onPress={paste} accessibilityRole="button" hitSlop={8}>
-            <Text style={{ ...theme.type.label, color: theme.colors.primary }}>Colar</Text>
-          </Pressable>
-          <Pressable onPress={() => setShowKey((v) => !v)} accessibilityRole="button" hitSlop={8}>
-            <Text style={{ ...theme.type.label, color: theme.colors.primary }}>
-              {showKey ? 'Ocultar' : 'Mostrar'}
-            </Text>
-          </Pressable>
+          <TextButton title="Colar" label="Colar a chave" onPress={paste} />
+          <TextButton
+            title={showKey ? 'Ocultar' : 'Mostrar'}
+            label={showKey ? 'Ocultar a chave' : 'Mostrar a chave'}
+            onPress={() => setShowKey((v) => !v)}
+          />
         </View>
       </View>
 

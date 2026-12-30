@@ -7,6 +7,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { Animated, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAnnounce } from '../hooks/useAnnounce';
 import { useTheme } from '../theme';
 import { Icon, type IconName } from './ui';
 
@@ -39,6 +40,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 function ToastView({ message, onDone }: { message: ToastMessage; onDone: () => void }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  useAnnounce(message.text);
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {

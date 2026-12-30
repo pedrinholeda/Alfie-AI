@@ -118,6 +118,7 @@ export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) 
         {editingKey ? (
           <>
             <TextField
+              accessibilityLabel="Nova chave do Gemini"
               placeholder="Cole a nova chave"
               value={newKey}
               onChangeText={(t) => {
@@ -262,6 +263,7 @@ function LinkRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="link"
+      accessibilityLabel={label}
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',

@@ -13,13 +13,13 @@ import {
   BulletList,
   Button,
   Card,
-  ErrorBox,
   Pill,
   ProgressBar,
   ScoreBadge,
   Screen,
   TextField,
 } from '../components/ui';
+import { useAnnounce } from '../hooks/useAnnounce';
 import { useSessionExit } from '../hooks/useSessionExit';
 import { advanceInterview, isInterviewComplete } from '../lib/activeSession';
 import { errorMessage } from '../lib/errors';
@@ -120,6 +120,13 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
     if (finishing) void finishRef.current();
   }, [finishing]);
 
+  const feedback = current?.feedback;
+  useAnnounce(
+    finishing
+      ? 'Fechando sua avaliação'
+      : feedback && `Nota ${feedback.score.toFixed(1)}. ${feedback.feedback}`,
+  );
+
   const skip = () => update(advanceInterview(session, { question, answer: '', feedback: null }));
   if (finishing) {
     return (
@@ -127,7 +134,10 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20 }}>
           <AlfieAvatar size={104} expression="thinking" />
           <ActivityIndicator color={theme.colors.primary} />
-          <Text style={{ ...theme.type.heading, color: theme.colors.text, textAlign: 'center' }}>
+          <Text
+            style={{ ...theme.type.heading, color: theme.colors.text, textAlign: 'center' }}
+            accessibilityLiveRegion="polite"
+          >
             Fechando sua avaliação
           </Text>
           <Text style={{ ...theme.type.body, color: theme.colors.textMuted, textAlign: 'center' }}>
@@ -175,6 +185,8 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
         />
       }
       footer={footer}
+      error={error}
+      scrollKey={index}
     >
       <ProgressBar progress={(index + (current ? 1 : 0)) / questions.length} />
 
@@ -189,6 +201,7 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
         </View>
         <Text
           style={{ ...theme.type.heading, fontSize: 19, lineHeight: 27, color: theme.colors.text }}
+          accessibilityRole="header"
         >
           {question.question}
         </Text>
@@ -206,7 +219,10 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
             <Text style={{ ...theme.type.body, color: theme.colors.text }}>{current.answer}</Text>
           </Card>
           <Card style={{ gap: theme.spacing.lg }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.lg }}>
+            <View
+              accessibilityLiveRegion="polite"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.lg }}
+            >
               <ScoreBadge score={current.feedback.score} />
               <Text style={{ ...theme.type.body, color: theme.colors.text, flex: 1 }}>
                 {current.feedback.feedback}
@@ -232,11 +248,11 @@ export default function InterviewScreen({ navigation, route }: ScreenProps<'Inte
               setError(null);
             }}
             multiline
+            invalid={Boolean(error)}
             editable={!evaluating}
             style={{ minHeight: 180 }}
             hint={evaluating ? 'Avaliando sua resposta…' : `${draft.trim().length} caracteres`}
           />
-          {error ? <ErrorBox message={error} /> : null}
         </View>
       )}
     </Screen>
