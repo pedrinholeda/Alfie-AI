@@ -41,7 +41,7 @@ export function ContinueCard({
       </View>
       <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
         <Button title="Descartar" variant="secondary" onPress={onDiscard} style={{ flex: 1 }} />
-        <Button title="Continuar" icon="play" onPress={onContinue} style={{ flex: 1 }} />
+        <Button title="Continuar" onPress={onContinue} style={{ flex: 1 }} />
       </View>
     </Card>
   );
