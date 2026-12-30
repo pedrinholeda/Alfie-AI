@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.2.0](https://github.com/pedrinholeda/Alfie-AI/compare/v1.1.1...v1.2.0) (2026-12-30)
+
+
+### Novidades
+
+* **entrevista:** salva a sessão a cada passo e permite continuar depois ([a360e51](https://github.com/pedrinholeda/Alfie-AI/commit/a360e51ded48a35734d7be9d629c3153372bcd99))
+
+
+### Correções
+
+* **home:** botão Continuar cabe em tela de 320 px ([ff87cf3](https://github.com/pedrinholeda/Alfie-AI/commit/ff87cf36aa4e195a4072d856f2a8b7083e83dcf4))
+* **home:** descrição do quiz e tempo de espera sem promessa ([6cac2bf](https://github.com/pedrinholeda/Alfie-AI/commit/6cac2bf23b14d5254c5355d30a25f7b5022172c9))
+* **ia:** mensagens de chave e de cota conferem com o que acontece ([95a1045](https://github.com/pedrinholeda/Alfie-AI/commit/95a1045ae23a8d58656b5239231f12f80b995ec0))
+* **resultados:** nota diz de onde vem e não promete vaga ([00af010](https://github.com/pedrinholeda/Alfie-AI/commit/00af0109e845d320bc09eead4a297542d19c6def))
+* **ui:** cores com contraste suficiente nos dois temas ([c7f5e9b](https://github.com/pedrinholeda/Alfie-AI/commit/c7f5e9b923b667304b6acb18beb2646019b28029))
+* **ui:** telas acessíveis ao leitor de tela e completas em tela pequena ([4d9f499](https://github.com/pedrinholeda/Alfie-AI/commit/4d9f499792df445eedac0b4178ca97280a3363ce))
+* **ui:** textos dizem o que é enviado ao Gemini ([e758809](https://github.com/pedrinholeda/Alfie-AI/commit/e758809fc0cc7bd818e9dd2c0544da7d09360855))
+
+
+### Documentação
+
+* convenções de acessibilidade e prints novos ([a2d67bd](https://github.com/pedrinholeda/Alfie-AI/commit/a2d67bddb8faebf964ccef80ad84b9214dcd36d8))
+* print de Ajustes com a sessão em andamento ([20ec240](https://github.com/pedrinholeda/Alfie-AI/commit/20ec2404979de1b78f005344221380d52bf68fc9))
+* README, prints e roadmap conferem com o app ([c154e8c](https://github.com/pedrinholeda/Alfie-AI/commit/c154e8cfb5c8ca90fc2225fed29c8f666f956083))
+
 ## [1.1.1](https://github.com/pedrinholeda/Alfie-AI/compare/v1.1.0...v1.1.1) (2026-12-30)
 
 
