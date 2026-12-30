@@ -10,11 +10,12 @@ import { SessionRow } from '../components/SessionRow';
 import {
   Button,
   Card,
-  ErrorBox,
   Icon,
   IconButton,
   Screen,
   SectionTitle,
+  Segmented,
+  TextButton,
   TextField,
   type IconName,
 } from '../components/ui';
@@ -28,7 +29,7 @@ import { keys } from '../storage';
 import { useActiveSession } from '../state/activeSession';
 import { useApp } from '../state/app';
 import { useHistory } from '../state/history';
-import { useTheme } from '../theme';
+import { isSmallScreen, useTheme } from '../theme';
 import type { PracticeMode } from '../types/domain';
 import type { ScreenProps } from '../types/navigation';
 
@@ -82,6 +83,8 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
     return () => clearTimeout(timer);
   }, [jobText]);
 
+  // Em tela baixa, o campo da vaga precisa aparecer sem rolar.
+  const small = isSmallScreen();
   const stats = historyStats(sessions);
   const length = sessionLengths[settings.sessionLength];
   const count =
@@ -124,12 +127,14 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
       footer={
         starter.busy ? null : (
           <Button
-            title={`Começar ${mode === 'interview' ? 'entrevista' : 'quiz'} · ${count} perguntas`}
+            title={`Começar ${mode === 'interview' ? 'entrevista' : 'quiz'}${small ? '' : ` · ${count} perguntas`}`}
             icon="play"
             onPress={start}
           />
         )
       }
+      error={starter.busy ? null : (inputError ?? starter.error)}
+      scrollKey={String(starter.busy)}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
         <AlfieAvatar size={56} expression={starter.busy ? 'thinking' : 'happy'} />
@@ -161,7 +166,7 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
         <ContinueCard session={active} onContinue={resume} onDiscard={discard} />
       ) : null}
 
-      {stats.total > 0 ? (
+      {stats.total > 0 && !(small && active) ? (
         <View style={{ flexDirection: 'row', gap: theme.spacing.md, marginTop: theme.spacing.xl }}>
           <Stat label="Sessões" value={String(stats.total)} icon="calendar-check-outline" />
           <Stat
@@ -186,67 +191,81 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
       ) : (
         <>
           <SectionTitle>Como você quer praticar?</SectionTitle>
-          <View style={{ gap: theme.spacing.md }} accessibilityRole="radiogroup">
-            {modes.map((m) => {
-              const active = m.value === mode;
-              return (
-                <Pressable
-                  key={m.value}
-                  onPress={() => setMode(m.value)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: active }}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: theme.spacing.md,
-                    padding: theme.spacing.lg,
-                    borderRadius: theme.radius.lg,
-                    borderWidth: 1.5,
-                    borderColor: active ? theme.colors.primary : theme.colors.border,
-                    backgroundColor: active ? theme.colors.primarySoft : theme.colors.surface,
-                  }}
-                >
-                  <Icon
-                    name={m.icon}
-                    size={28}
-                    color={active ? theme.colors.primary : theme.colors.textMuted}
-                  />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ ...theme.type.heading, color: theme.colors.text }}>
-                      {m.title}
-                    </Text>
-                    <Text style={{ ...theme.type.caption, color: theme.colors.textMuted }}>
-                      {m.text}
-                    </Text>
-                  </View>
-                  <Icon
-                    name={active ? 'radiobox-marked' : 'radiobox-blank'}
-                    color={active ? theme.colors.primary : theme.colors.textSubtle}
-                  />
-                </Pressable>
-              );
-            })}
-          </View>
+          {small ? (
+            <View style={{ gap: theme.spacing.sm }}>
+              <Segmented<PracticeMode>
+                value={mode}
+                onChange={setMode}
+                options={[
+                  { value: 'interview', label: 'Entrevista' },
+                  { value: 'quiz', label: 'Quiz' },
+                ]}
+              />
+              <Text style={{ ...theme.type.caption, color: theme.colors.textMuted }}>
+                {count} perguntas. {modes.find((m) => m.value === mode)?.text}
+              </Text>
+            </View>
+          ) : (
+            <View style={{ gap: theme.spacing.md }} accessibilityRole="radiogroup">
+              {modes.map((m) => {
+                const active = m.value === mode;
+                return (
+                  <Pressable
+                    key={m.value}
+                    onPress={() => setMode(m.value)}
+                    accessibilityRole="radio"
+                    accessibilityLabel={`${m.title}. ${m.text}`}
+                    aria-checked={active}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: theme.spacing.md,
+                      padding: theme.spacing.lg,
+                      borderRadius: theme.radius.lg,
+                      borderWidth: 1.5,
+                      borderColor: active ? theme.colors.primary : theme.colors.controlBorder,
+                      backgroundColor: active ? theme.colors.primarySoft : theme.colors.surface,
+                    }}
+                  >
+                    <Icon
+                      name={m.icon}
+                      size={28}
+                      color={active ? theme.colors.primary : theme.colors.textMuted}
+                    />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={{ ...theme.type.heading, color: theme.colors.text }}>
+                        {m.title}
+                      </Text>
+                      <Text style={{ ...theme.type.caption, color: theme.colors.textMuted }}>
+                        {m.text}
+                      </Text>
+                    </View>
+                    <Icon
+                      name={active ? 'radiobox-marked' : 'radiobox-blank'}
+                      color={active ? theme.colors.primary : theme.colors.textSubtle}
+                    />
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
 
           <SectionTitle
             action={
               jobText ? (
-                <Pressable onPress={() => setJobText('')} accessibilityRole="button" hitSlop={8}>
-                  <Text style={{ ...theme.type.label, color: theme.colors.primary }}>Limpar</Text>
-                </Pressable>
+                <TextButton
+                  title="Limpar"
+                  label="Limpar a descrição da vaga"
+                  onPress={() => setJobText('')}
+                />
               ) : (
-                <Pressable
+                <TextButton
+                  title="Usar um exemplo"
                   onPress={() => {
                     setJobText(sampleJob);
                     setInputError(null);
                   }}
-                  accessibilityRole="button"
-                  hitSlop={8}
-                >
-                  <Text style={{ ...theme.type.label, color: theme.colors.primary }}>
-                    Usar um exemplo
-                  </Text>
-                </Pressable>
+                />
               )
             }
           >
@@ -260,15 +279,11 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
               setInputError(null);
             }}
             multiline
-            error={inputError}
+            invalid={Boolean(inputError)}
             hint={`${chars} caracteres${chars < minJobTextLength ? ` · mínimo ${minJobTextLength}` : ''}`}
+            style={small ? { minHeight: 110 } : undefined}
             accessibilityLabel="Descrição da vaga"
           />
-          {starter.error ? (
-            <View style={{ marginTop: theme.spacing.lg }}>
-              <ErrorBox message={starter.error} onRetry={start} />
-            </View>
-          ) : null}
         </>
       )}
 
@@ -276,13 +291,11 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
         <>
           <SectionTitle
             action={
-              <Pressable
+              <TextButton
+                title="Ver tudo"
+                label="Ver todo o histórico"
                 onPress={() => navigation.navigate('History')}
-                accessibilityRole="button"
-                hitSlop={8}
-              >
-                <Text style={{ ...theme.type.label, color: theme.colors.primary }}>Ver tudo</Text>
-              </Pressable>
+              />
             }
           >
             Últimas sessões

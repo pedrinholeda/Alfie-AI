@@ -9,8 +9,8 @@ treina entrevistas de tecnologia com o Gemini, sob medida para a vaga colada pel
 App.tsx              provedores e rotas por estado (apresentação → configuração → app)
 src/
   screens/           uma tela por arquivo
-  components/        ui.tsx (base), Toast, AlfieAvatar, SessionRow, PreparingCard
-  hooks/             usePracticeStarter (vaga → perguntas → navegação), useSessionExit (sair e concluir)
+  components/        ui.tsx (base), Toast, AlfieAvatar, SessionRow, PreparingCard, ContinueCard
+  hooks/             usePracticeStarter (vaga → perguntas → navegação), useSessionExit (sair e concluir), useAnnounce (VoiceOver)
   services/          gemini.ts: só HTTP
   prompts/           todos os prompts
   lib/               regras puras, cada uma com teste em lib/__tests__
@@ -34,6 +34,9 @@ docs/                DESENVOLVIMENTO.md, ROADMAP.md, images/
 
 - Cor, espaço e tipografia saem de `useTheme()`. Nada de hex em tela.
 - Componentes de interface comuns ficam em `src/components/ui.tsx`; use antes de criar outro.
+- Cor nova usada em texto ou controle entra no teste de contraste (`src/theme/__tests__`). Contorno de campo e opção é `controlBorder`; `border` é só para divisória e cartão.
+- Estado de controle usa `aria-checked`, `aria-expanded` etc.: a web ignora `accessibilityState`. Ação só com texto usa `TextButton` (44 pontos de toque).
+- Erro da ação do rodapé vai em `<Screen error>`, para aparecer sem rolar. Confira as telas também em 320x568.
 - Prompt só em `src/prompts/index.ts`, sem cargo nem tecnologia fixos: tudo vem da vaga.
 - Toda resposta do modelo passa por uma função de `src/lib/normalize.ts` antes de chegar à tela.
 - Erro que chega ao usuário é `AiError` ou passa por `errorMessage()`.

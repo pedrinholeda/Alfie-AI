@@ -3,7 +3,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 
 import { progressLabel } from '../lib/activeSession';
-import { useTheme } from '../theme';
+import { isSmallScreen, useTheme } from '../theme';
 import type { ActiveSession } from '../types/domain';
 import { Button, Card } from './ui';
 
@@ -20,7 +20,7 @@ export function ContinueCard({
   return (
     <Card
       style={{
-        marginTop: theme.spacing.xl,
+        marginTop: isSmallScreen() ? theme.spacing.md : theme.spacing.xl,
         gap: theme.spacing.md,
         borderColor: theme.colors.primary,
       }}

@@ -72,6 +72,8 @@ export default function IntroductionScreen() {
         <View style={{ gap: theme.spacing.lg }}>
           <View
             style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}
+            accessible
+            accessibilityRole="image"
             accessibilityLabel={`Página ${index + 1} de ${slides.length}`}
           >
             {slides.map((_, i) => (

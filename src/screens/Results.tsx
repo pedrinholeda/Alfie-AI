@@ -10,7 +10,6 @@ import {
   Button,
   Card,
   EmptyState,
-  ErrorBox,
   Icon,
   IconButton,
   Pill,
@@ -24,7 +23,7 @@ import { sessionScore10 } from '../lib/history';
 import { scoreCaption, verdict } from '../lib/result';
 import { buildShareText } from '../lib/share';
 import { useHistory } from '../state/history';
-import { scoreColors, useTheme } from '../theme';
+import { isSmallScreen, scoreColors, useTheme } from '../theme';
 import type { InterviewSession, QuizSession } from '../types/domain';
 import type { ScreenProps } from '../types/navigation';
 import { FeedbackBlock, difficultyLabel } from './Interview';
@@ -72,7 +71,14 @@ export default function ResultsScreen({ navigation, route }: ScreenProps<'Result
     <Screen
       header={
         <AppHeader
-          title={session.type === 'quiz' ? 'Resultado do quiz' : 'Resultado da entrevista'}
+          title={
+            // Com dois botões ao lado, o título longo sai cortado na tela estreita.
+            isSmallScreen()
+              ? 'Resultado'
+              : session.type === 'quiz'
+                ? 'Resultado do quiz'
+                : 'Resultado da entrevista'
+          }
           onBack={goHome}
           right={
             <View style={{ flexDirection: 'row' }}>
@@ -117,6 +123,8 @@ export default function ResultsScreen({ navigation, route }: ScreenProps<'Result
           </View>
         )
       }
+      error={starter.busy ? null : starter.error}
+      scrollKey={String(starter.busy)}
     >
       <View style={{ alignItems: 'center', gap: theme.spacing.md }}>
         <AlfieAvatar
@@ -152,10 +160,6 @@ export default function ResultsScreen({ navigation, route }: ScreenProps<'Result
       {starter.busy ? (
         <View style={{ marginTop: theme.spacing.xl }}>
           <PreparingCard step={starter.step} onCancel={starter.cancel} />
-        </View>
-      ) : starter.error ? (
-        <View style={{ marginTop: theme.spacing.xl }}>
-          <ErrorBox message={starter.error} />
         </View>
       ) : null}
 
@@ -245,8 +249,9 @@ function AnswerCard({
       <Pressable
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center' }}
+        accessibilityLabel={`Pergunta ${index + 1}, ${feedback ? `nota ${feedback.score.toFixed(1)}` : 'pulada'}: ${entry.question.question}`}
+        aria-expanded={open}
+        style={{ minHeight: 48, flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center' }}
       >
         {feedback ? (
           <ScoreBadge score={feedback.score} size={40} />

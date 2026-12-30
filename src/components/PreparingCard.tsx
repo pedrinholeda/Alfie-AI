@@ -3,6 +3,7 @@ import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import type { StarterStep } from '../hooks/usePracticeStarter';
+import { useAnnounce } from '../hooks/useAnnounce';
 import { useTheme } from '../theme';
 import { Button, Card, Icon } from './ui';
 
@@ -14,11 +15,12 @@ const steps: { key: Exclude<StarterStep, 'idle'>; label: string }[] = [
 export function PreparingCard({ step, onCancel }: { step: StarterStep; onCancel: () => void }) {
   const theme = useTheme();
   const current = steps.findIndex((s) => s.key === step);
+  useAnnounce(steps[current]?.label);
 
   return (
     <Card style={{ gap: theme.spacing.lg }}>
       <Text style={{ ...theme.type.heading, color: theme.colors.text }}>Preparando sua sessão</Text>
-      <View style={{ gap: theme.spacing.md }}>
+      <View style={{ gap: theme.spacing.md }} accessibilityLiveRegion="polite">
         {steps.map((s, index) => {
           const done = index < current;
           const active = index === current;

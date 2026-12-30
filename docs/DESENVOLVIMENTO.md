@@ -33,38 +33,39 @@ flowchart TB
 
 ## Módulos
 
-| caminho                           | papel                                                                                                             |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `App.tsx`                         | provedores (área segura, estado, histórico, tema, aviso) e rotas por estado                                       |
-| `src/screens/Introduction.tsx`    | apresentação, só na primeira abertura                                                                             |
-| `src/screens/Onboarding.tsx`      | nome e chave do Gemini, com validação                                                                             |
-| `src/screens/Home.tsx`            | escolher o modo, colar a vaga, progresso e últimas sessões                                                        |
-| `src/screens/Interview.tsx`       | entrevista: resposta, avaliação, pular, análise final                                                             |
-| `src/screens/Quiz.tsx`            | quiz com explicação e placar                                                                                      |
-| `src/screens/Results.tsx`         | resultado lido do histórico, revisão, praticar de novo                                                            |
-| `src/screens/History.tsx`         | lista com filtro e média                                                                                          |
-| `src/screens/Settings.tsx`        | nome, chave, tamanho das sessões, tema, dados, sobre                                                              |
-| `src/hooks/usePracticeStarter.ts` | lê a vaga, gera perguntas e navega; cancelável                                                                    |
-| `src/hooks/useSessionExit.ts`     | conclui a sessão e abre o resultado; só confirma a saída se a gravação falhar                                     |
-| `src/services/gemini.ts`          | cliente HTTP: chave no cabeçalho, modo JSON, tempo limite, novas tentativas, troca de modelo                      |
-| `src/prompts/index.ts`            | todos os prompts                                                                                                  |
-| `src/lib/normalize.ts`            | confere e limpa cada resposta do modelo                                                                           |
-| `src/lib/json.ts`                 | lê o JSON do modelo e recusa JSON cortado                                                                         |
-| `src/lib/models.ts`               | escolhe o modelo entre os disponíveis para a chave                                                                |
-| `src/lib/errors.ts`               | `AiError` com mensagens para o usuário e regra de nova tentativa                                                  |
-| `src/lib/history.ts`              | notas, estatísticas, limite do histórico e migração da 1.0                                                        |
-| `src/lib/result.ts`               | frase e legenda da nota no resultado, sem falar em prontidão                                                      |
-| `src/lib/activeSession.ts`        | cria, avança e confere a sessão em andamento                                                                      |
-| `src/lib/jobText.ts`              | limpeza do texto da vaga e detecção de link                                                                       |
-| `src/lib/share.ts`                | texto para compartilhar um resultado                                                                              |
-| `src/lib/confirm.ts`              | confirmação que funciona no celular e na web                                                                      |
-| `src/state/app.tsx`               | perfil, ajustes, chave; migração da 1.0 ao abrir                                                                  |
-| `src/state/history.tsx`           | sessões salvas                                                                                                    |
-| `src/state/activeSession.tsx`     | sessão em andamento, gravada a cada passo; uma por vez                                                            |
-| `src/storage/index.ts`            | chaves de armazenamento e cofre seguro                                                                            |
-| `src/theme/index.tsx`             | tokens dos temas claro e escuro, `useTheme`, `useStyles`                                                          |
-| `src/components/ui.tsx`           | `Screen`, `AppHeader`, `Button`, `Card`, `TextField`, `Segmented`, `Pill`, `ScoreBadge`, `EmptyState`, `ErrorBox` |
-| `src/config/`                     | tamanhos de sessão, modelos e limites, vaga de exemplo                                                            |
+| caminho                           | papel                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `App.tsx`                         | provedores (área segura, estado, histórico, tema, aviso) e rotas por estado                                                     |
+| `src/screens/Introduction.tsx`    | apresentação, só na primeira abertura                                                                                           |
+| `src/screens/Onboarding.tsx`      | nome e chave do Gemini, com validação                                                                                           |
+| `src/screens/Home.tsx`            | escolher o modo, colar a vaga, progresso e últimas sessões                                                                      |
+| `src/screens/Interview.tsx`       | entrevista: resposta, avaliação, pular, análise final                                                                           |
+| `src/screens/Quiz.tsx`            | quiz com explicação e placar                                                                                                    |
+| `src/screens/Results.tsx`         | resultado lido do histórico, revisão, praticar de novo                                                                          |
+| `src/screens/History.tsx`         | lista com filtro e média                                                                                                        |
+| `src/screens/Settings.tsx`        | nome, chave, tamanho das sessões, tema, dados, sobre                                                                            |
+| `src/hooks/usePracticeStarter.ts` | lê a vaga, gera perguntas e navega; cancelável                                                                                  |
+| `src/hooks/useSessionExit.ts`     | conclui a sessão e abre o resultado; só confirma a saída se a gravação falhar                                                   |
+| `src/services/gemini.ts`          | cliente HTTP: chave no cabeçalho, modo JSON, tempo limite, novas tentativas, troca de modelo                                    |
+| `src/prompts/index.ts`            | todos os prompts                                                                                                                |
+| `src/lib/normalize.ts`            | confere e limpa cada resposta do modelo                                                                                         |
+| `src/lib/json.ts`                 | lê o JSON do modelo e recusa JSON cortado                                                                                       |
+| `src/lib/models.ts`               | escolhe o modelo entre os disponíveis para a chave                                                                              |
+| `src/lib/errors.ts`               | `AiError` com mensagens para o usuário e regra de nova tentativa                                                                |
+| `src/lib/history.ts`              | notas, estatísticas, limite do histórico e migração da 1.0                                                                      |
+| `src/lib/result.ts`               | frase e legenda da nota no resultado, sem falar em prontidão                                                                    |
+| `src/lib/activeSession.ts`        | cria, avança e confere a sessão em andamento                                                                                    |
+| `src/lib/jobText.ts`              | limpeza do texto da vaga e detecção de link                                                                                     |
+| `src/lib/share.ts`                | texto para compartilhar um resultado                                                                                            |
+| `src/lib/confirm.ts`              | confirmação que funciona no celular e na web                                                                                    |
+| `src/state/app.tsx`               | perfil, ajustes, chave; migração da 1.0 ao abrir                                                                                |
+| `src/state/history.tsx`           | sessões salvas                                                                                                                  |
+| `src/state/activeSession.tsx`     | sessão em andamento, gravada a cada passo; uma por vez                                                                          |
+| `src/storage/index.ts`            | chaves de armazenamento e cofre seguro                                                                                          |
+| `src/hooks/useAnnounce.ts`        | lê avisos no VoiceOver, que ignora as regiões vivas                                                                             |
+| `src/theme/index.tsx`             | tokens dos temas claro e escuro (contraste com teste), `useTheme`, `useStyles`, `isSmallScreen`                                 |
+| `src/components/ui.tsx`           | `Screen`, `AppHeader`, `Button`, `TextButton`, `Card`, `TextField`, `Segmented`, `Pill`, `ScoreBadge`, `EmptyState`, `ErrorBox` |
+| `src/config/`                     | tamanhos de sessão, modelos e limites, vaga de exemplo                                                                          |
 
 ## Fluxo de uma sessão
 

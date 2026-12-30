@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { AppHeader, Button, Card, Icon, Pill, ProgressBar, Screen } from '../components/ui';
+import { useAnnounce } from '../hooks/useAnnounce';
 import { useSessionExit } from '../hooks/useSessionExit';
 import { advanceQuiz } from '../lib/activeSession';
 import { quizScore } from '../lib/history';
@@ -25,6 +26,9 @@ export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
   const isLast = index === questions.length - 1;
   const answered = selected !== null;
   const correctSoFar = answers.filter((a) => a.selected === a.question.correctAnswer).length;
+
+  const outcome = selected === question.correctAnswer ? 'Você acertou!' : 'Não foi dessa vez';
+  useAnnounce(answered ? outcome : null);
 
   const conclude = useSessionExit(navigation, {
     hasProgress: answers.length > 0 || answered,
@@ -59,12 +63,18 @@ export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
           title={`Questão ${index + 1} de ${questions.length}`}
           onBack={() => navigation.goBack()}
           right={
-            <Text style={{ ...theme.type.label, color: theme.colors.success, paddingRight: 8 }}>
+            <Text
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={`Acertos até aqui: ${correctSoFar}`}
+              style={{ ...theme.type.label, color: theme.colors.success, paddingRight: 8 }}
+            >
               {correctSoFar} ✓
             </Text>
           }
         />
       }
+      scrollKey={index}
       footer={
         answered ? (
           <Button
@@ -84,6 +94,7 @@ export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
         </View>
         <Text
           style={{ ...theme.type.heading, fontSize: 19, lineHeight: 27, color: theme.colors.text }}
+          accessibilityRole="header"
         >
           {question.question}
         </Text>
@@ -96,17 +107,20 @@ export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
         {question.options.map((option, i) => {
           const isCorrect = i === question.correctAnswer;
           const isPicked = i === selected;
-          let border = theme.colors.border;
+          let border = theme.colors.controlBorder;
           let background = theme.colors.surface;
+          let result = '';
           let icon: 'check-circle' | 'close-circle' | null = null;
           if (answered && isCorrect) {
             border = theme.colors.success;
             background = theme.colors.successSoft;
             icon = 'check-circle';
+            result = isPicked ? ', sua resposta, correta' : ', correta';
           } else if (answered && isPicked) {
             border = theme.colors.danger;
             background = theme.colors.dangerSoft;
             icon = 'close-circle';
+            result = ', sua resposta, incorreta';
           }
           return (
             <Pressable
@@ -114,8 +128,9 @@ export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
               onPress={() => !answered && update({ ...session, selected: i })}
               disabled={answered}
               accessibilityRole="radio"
-              accessibilityState={{ checked: isPicked, disabled: answered }}
-              accessibilityLabel={`${letters[i]}: ${option}${answered && isCorrect ? ', correta' : ''}`}
+              aria-checked={isPicked}
+              aria-disabled={answered}
+              accessibilityLabel={`${letters[i]}: ${option}${result}`}
               style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -159,13 +174,14 @@ export default function QuizScreen({ navigation, route }: ScreenProps<'Quiz'>) {
       {answered ? (
         <Card style={{ marginTop: theme.spacing.xl, gap: theme.spacing.sm }}>
           <Text
+            accessibilityLiveRegion="polite"
             style={{
               ...theme.type.label,
               color:
                 selected === question.correctAnswer ? theme.colors.success : theme.colors.danger,
             }}
           >
-            {selected === question.correctAnswer ? 'Você acertou!' : 'Não foi dessa vez'}
+            {outcome}
           </Text>
           <Text style={{ ...theme.type.body, color: theme.colors.text }}>
             {question.explanation || 'Sem explicação para esta questão.'}
