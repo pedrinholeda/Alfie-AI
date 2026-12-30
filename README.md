@@ -19,20 +19,20 @@ ver com a vaga, e ninguém diz o que faltou na sua resposta.
 
 O Alfie lê a descrição da vaga que você colou, monta perguntas técnicas e comportamentais do
 nível certo, avalia cada resposta com nota e sugestões e, no fim, entrega uma análise com um
-plano de estudo. Funciona no Android, no iOS e no navegador.
+plano de estudo. Feito para Android, iOS e navegador; por enquanto, testado só no navegador.
 
 ## O que faz
 
 **Entrevista simulada**
 
 - Perguntas técnicas e comportamentais tiradas dos requisitos, da senioridade e das tecnologias da vaga
-- Nota de 0 a 10 em cada resposta, com o que funcionou, o que faltou e como melhorar
+- Nota de 0 a 10, estimada pela IA, em cada resposta, com o que funcionou, o que faltou e como melhorar
 - Análise final do desempenho e um plano de estudo em passos
 - Pule perguntas que não quiser responder; sair no meio pede confirmação
 
 **Quiz técnico**
 
-- Múltipla escolha com a explicação de cada questão e placar ao vivo
+- Múltipla escolha, na maioria técnica, com a explicação de cada questão e placar ao vivo
 - No resultado, os temas que você errou para revisar
 
 **Acompanhamento**
@@ -96,13 +96,18 @@ isso num build publicado, porque a variável vai junto no pacote.
 ## Perguntas frequentes
 
 **Quanto custa?**
-O Alfie é gratuito. O Gemini tem uma cota gratuita que cobre o uso de treino; acima dela, a
-cobrança é do Google, na sua conta.
+O Alfie é gratuito, e o Gemini tem uma cota gratuita. Sem faturamento ativo na sua conta do
+Google, ao passar dela o app para até a cota voltar. Com faturamento ativo, a cobrança é do Google.
 
 **Para onde vão meus dados?**
-O texto da vaga e suas respostas vão só para a API do Gemini, para gerar e avaliar as
-perguntas. A chave fica no cofre seguro do celular (Keychain ou Keystore); na versão web, no
-armazenamento do navegador. Histórico e ajustes nunca saem do aparelho.
+O texto da vaga e as respostas da entrevista vão para a API do Gemini, do Google, para gerar e
+avaliar as perguntas. No uso gratuito, o Google pode usar esse conteúdo para melhorar produtos,
+com revisão humana ([termos](https://ai.google.dev/gemini-api/terms)): não inclua dados pessoais
+nem confidenciais. Seu nome não é enviado.
+
+A chave fica no cofre seguro do celular (Keychain ou Keystore); na versão web, no armazenamento do
+navegador. Ela só é enviada ao Google. Nome, histórico e ajustes ficam salvos no aparelho e podem
+entrar no backup do sistema.
 
 **Dá para colar o link da vaga?**
 Não. A maioria dos sites de vaga bloqueia leitura automática, então o app pede o texto. Abra a
@@ -114,12 +119,12 @@ na descrição.
 
 ## Solução de problemas
 
-| mensagem                                     | causa                                       | solução                                                            |
-| -------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
-| A chave do Gemini não foi aceita             | chave copiada pela metade ou revogada       | crie outra no AI Studio e troque em Ajustes                        |
-| O limite de uso da sua chave foi atingido    | cota gratuita do minuto ou do dia acabou    | espere alguns minutos e tente de novo                              |
-| Sem conexão com o Gemini                     | sem internet ou rede bloqueando o Google    | confira a rede; em rede corporativa, tente outra                   |
-| A resposta da IA veio num formato inesperado | o modelo devolveu algo que não dá para usar | toque em **Tentar de novo**; o app já tenta sozinho até duas vezes |
+| mensagem                                     | causa                                       | solução                                                    |
+| -------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------- |
+| A chave do Gemini não foi aceita             | chave copiada pela metade ou revogada       | crie outra no AI Studio e troque em Ajustes                |
+| O limite de uso da sua chave foi atingido    | cota gratuita do minuto ou do dia acabou    | tente em alguns minutos; se for o limite diário, só amanhã |
+| Sem conexão com o Gemini                     | sem internet ou rede bloqueando o Google    | confira a rede; em rede corporativa, tente outra           |
+| A resposta da IA veio num formato inesperado | o modelo devolveu algo que não dá para usar | tente de novo; em parte dos casos o app já repetiu sozinho |
 
 ## Estrutura
 
