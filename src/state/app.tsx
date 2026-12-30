@@ -53,7 +53,10 @@ const AppContext = createContext<AppState | null>(null);
 
 const mask = (key: string) => `•••• ${key.slice(-4)}`;
 
-/** Chave de desenvolvimento lida do .env (EXPO_PUBLIC_GEMINI_API_KEY), nunca embutida em build. */
+/**
+ * Chave de desenvolvimento lida do .env. Variável EXPO_PUBLIC_ vai junto no pacote: não a
+ * preencha ao gerar um build para publicar.
+ */
 export const devApiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY ?? '';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {

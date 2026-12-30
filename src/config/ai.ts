@@ -19,6 +19,6 @@ export const aiConfig = {
   /** Tempo máximo de uma chamada, em milissegundos. */
   timeoutMs: 60_000,
 
-  /** Novas tentativas em erro temporário (rede, 429, 5xx). */
+  /** Novas tentativas em erro temporário (rede, tempo esgotado, 5xx, JSON ruim). Cota (429) não. */
   retries: 2,
 } as const;
