@@ -3,27 +3,29 @@
  * As telas pegam o tema com useTheme() e montam os estilos com useStyles(makeStyles).
  */
 import React, { createContext, useContext, useMemo } from 'react';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { Dimensions, StyleSheet, useColorScheme } from 'react-native';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
-const palette = {
+export const palette = {
   light: {
     background: '#F6F5FB',
     surface: '#FFFFFF',
     surfaceAlt: '#EFEDF8',
     border: '#E2DFF0',
+    /** Contorno de campo e opção: precisa ser visto para achar o controle. */
+    controlBorder: '#85829E',
     text: '#17162A',
     textMuted: '#5E5B76',
-    textSubtle: '#8D8AA5',
+    textSubtle: '#6B6884',
     primary: '#5B4FE9',
     primaryText: '#FFFFFF',
     primarySoft: '#ECEAFE',
-    success: '#16865A',
+    success: '#0F6E48',
     successSoft: '#E3F5EC',
-    warning: '#B26A00',
+    warning: '#8A5200',
     warningSoft: '#FDF1DC',
-    danger: '#C93636',
+    danger: '#BC2C2C',
     dangerSoft: '#FCE8E8',
     overlay: 'rgba(23, 22, 42, 0.45)',
   },
@@ -32,12 +34,13 @@ const palette = {
     surface: '#1A1926',
     surfaceAlt: '#242233',
     border: '#2E2C40',
+    controlBorder: '#76738F',
     text: '#EDECF5',
     textMuted: '#A9A6C0',
-    textSubtle: '#76738F',
+    textSubtle: '#918EAA',
     primary: '#8B80FF',
     primaryText: '#0F0E17',
-    primarySoft: '#2A2650',
+    primarySoft: '#27234A',
     success: '#4CC995',
     successSoft: '#143327',
     warning: '#F2B35B',
@@ -94,6 +97,12 @@ export function ThemeProvider({
   const theme = useMemo(() => buildTheme(scheme), [scheme]);
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }
+
+/**
+ * Tela baixa (iPhone SE, Android de 360x640). Olha a tela, e não a janela: na web o teclado
+ * diminui a janela, e o layout mudaria enquanto a pessoa digita.
+ */
+export const isSmallScreen = () => Dimensions.get('screen').height < 700;
 
 export const useTheme = () => useContext(ThemeContext);
 
