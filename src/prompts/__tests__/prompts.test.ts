@@ -38,6 +38,10 @@ describe('prompts', () => {
     expect(quizPrompt(dataJob, 15)).toContain('Crie 15 perguntas');
   });
 
+  it('proíbem a análise final de prever contratação', () => {
+    expect(finalAnalysisPrompt(dataJob, [])).toMatch(/Não diga que o candidato está pronto/);
+  });
+
   it('marcam perguntas puladas na análise final', () => {
     const prompt = finalAnalysisPrompt(dataJob, [
       {

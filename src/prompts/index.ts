@@ -120,6 +120,7 @@ export function finalAnalysisPrompt(r: JobRequirements, answers: InterviewAnswer
 
 Faça a análise final desta entrevista simulada, como um feedback de recrutador.
 Considere as perguntas puladas como pontos a desenvolver.
+Não diga que o candidato está pronto para a vaga nem preveja se ele será contratado.
 Responda só com JSON neste formato:
 {
   "analysis": "3 a 5 frases sobre o desempenho geral e a aderência à vaga",

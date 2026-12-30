@@ -53,6 +53,7 @@ flowchart TB
 | `src/lib/models.ts`               | escolhe o modelo entre os disponíveis para a chave                                                                |
 | `src/lib/errors.ts`               | `AiError` com mensagens para o usuário e regra de nova tentativa                                                  |
 | `src/lib/history.ts`              | notas, estatísticas, limite do histórico e migração da 1.0                                                        |
+| `src/lib/result.ts`               | frase e legenda da nota no resultado, sem falar em prontidão                                                      |
 | `src/lib/jobText.ts`              | limpeza do texto da vaga e detecção de link                                                                       |
 | `src/lib/share.ts`                | texto para compartilhar um resultado                                                                              |
 | `src/lib/confirm.ts`              | confirmação que funciona no celular e na web                                                                      |
