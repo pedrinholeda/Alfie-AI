@@ -13,10 +13,11 @@ export type AiErrorKind =
   | 'unknown';
 
 const MESSAGES: Record<AiErrorKind, string> = {
-  missing_key: 'Configure sua chave do Gemini nos Ajustes para continuar.',
-  invalid_key: 'A chave do Gemini não foi aceita. Confira a chave nos Ajustes.',
+  // Estas duas também aparecem na configuração inicial, onde ainda não há Ajustes.
+  missing_key: 'Falta a chave do Gemini.',
+  invalid_key: 'A chave do Gemini não foi aceita. Confira se copiou inteira.',
   quota:
-    'O limite de uso da sua chave do Gemini foi atingido. Espere alguns minutos e tente de novo.',
+    'O limite de uso da sua chave do Gemini foi atingido. Tente em alguns minutos; se for o limite diário, só amanhã.',
   network: 'Sem conexão com o Gemini. Confira sua internet e tente de novo.',
   timeout: 'O Gemini demorou demais para responder. Tente de novo.',
   blocked: 'O Gemini recusou responder a esse conteúdo. Reformule e tente de novo.',

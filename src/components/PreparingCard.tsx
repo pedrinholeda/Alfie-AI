@@ -48,7 +48,7 @@ export function PreparingCard({ step, onCancel }: { step: StarterStep; onCancel:
         })}
       </View>
       <Text style={{ ...theme.type.caption, color: theme.colors.textMuted }}>
-        Leva de 10 a 30 segundos, dependendo do Gemini.
+        Pode levar alguns segundos ou mais, dependendo do Gemini.
       </Text>
       <Button title="Cancelar" variant="secondary" onPress={onCancel} />
     </Card>

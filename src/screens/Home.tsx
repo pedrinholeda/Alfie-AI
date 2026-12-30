@@ -39,7 +39,7 @@ const modes: { value: PracticeMode; title: string; text: string; icon: IconName 
   {
     value: 'quiz',
     title: 'Quiz técnico',
-    text: 'Múltipla escolha com a explicação de cada resposta.',
+    text: 'Múltipla escolha, na maioria técnica, com explicação.',
     icon: 'checkbox-marked-circle-outline',
   },
 ];

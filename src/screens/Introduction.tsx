@@ -35,11 +35,14 @@ const slides: Slide[] = [
   },
   {
     title: 'Acompanhe sua evolução',
-    text: 'Cada sessão fica salva no seu aparelho, com pontos fortes, pontos a desenvolver e um plano de estudo.',
+    text: 'As sessões que você terminar ficam salvas neste aparelho, para rever as respostas e o que a IA sugeriu.',
     expression: 'excited',
     points: [
       { icon: 'chart-line', text: 'Histórico e média das notas' },
-      { icon: 'shield-lock-outline', text: 'Seus dados ficam só com você' },
+      {
+        icon: 'cloud-upload-outline',
+        text: 'A vaga e as respostas da entrevista são enviadas ao Gemini, do Google',
+      },
     ],
   },
 ];
@@ -119,7 +122,8 @@ export default function IntroductionScreen() {
                   gap: theme.spacing.xl,
                 }}
               >
-                <AlfieAvatar size={140} expression={item.expression} />
+                {/* Em tela baixa o avatar encolhe para o aviso sobre os dados não sair cortado. */}
+                <AlfieAvatar size={size.height < 520 ? 72 : 140} expression={item.expression} />
                 <View style={{ gap: theme.spacing.md, maxWidth: 480 }}>
                   <Text
                     style={{ ...theme.type.display, color: theme.colors.text, textAlign: 'center' }}
@@ -144,7 +148,9 @@ export default function IntroductionScreen() {
                       style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
                     >
                       <Icon name={p.icon} color={theme.colors.primary} />
-                      <Text style={{ ...theme.type.body, color: theme.colors.text }}>{p.text}</Text>
+                      <Text style={{ ...theme.type.body, color: theme.colors.text, flexShrink: 1 }}>
+                        {p.text}
+                      </Text>
                     </View>
                   ))}
                 </View>

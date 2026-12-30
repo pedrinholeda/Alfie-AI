@@ -21,19 +21,13 @@ import {
 import { usePracticeStarter } from '../hooks/usePracticeStarter';
 import { confirm } from '../lib/confirm';
 import { sessionScore10 } from '../lib/history';
+import { scoreCaption, verdict } from '../lib/result';
 import { buildShareText } from '../lib/share';
 import { useHistory } from '../state/history';
 import { scoreColors, useTheme } from '../theme';
 import type { InterviewSession, QuizSession } from '../types/domain';
 import type { ScreenProps } from '../types/navigation';
 import { FeedbackBlock, difficultyLabel } from './Interview';
-
-function verdict(score10: number): string {
-  if (score10 >= 8.5) return 'Excelente! Você está pronto para essa vaga.';
-  if (score10 >= 7) return 'Muito bom. Alguns ajustes e você chega lá.';
-  if (score10 >= 5) return 'Bom começo. Vale reforçar os pontos abaixo.';
-  return 'Ainda dá para evoluir bastante. Use o plano abaixo e tente de novo.';
-}
 
 export default function ResultsScreen({ navigation, route }: ScreenProps<'Results'>) {
   const theme = useTheme();
@@ -58,6 +52,7 @@ export default function ResultsScreen({ navigation, route }: ScreenProps<'Result
 
   const score10 = sessionScore10(session);
   const tone = scoreColors(theme, score10);
+  const caption = scoreCaption(session);
 
   const remove = async () => {
     const ok = await confirm({
@@ -143,14 +138,14 @@ export default function ResultsScreen({ navigation, route }: ScreenProps<'Result
           <Text style={{ fontSize: 48, fontWeight: '800', color: tone.fg }}>
             {scoreLabel(session)}
           </Text>
-          <Text style={{ ...theme.type.label, color: tone.fg }}>
-            {session.type === 'quiz'
-              ? `${session.answers.filter((a) => a.selected === a.question.correctAnswer).length} de ${session.answers.length} corretas`
-              : 'nota de 0 a 10'}
-          </Text>
+          {caption ? (
+            <Text style={{ ...theme.type.label, color: tone.fg, textAlign: 'center' }}>
+              {caption}
+            </Text>
+          ) : null}
         </View>
         <Text style={{ ...theme.type.heading, color: theme.colors.text, textAlign: 'center' }}>
-          {verdict(score10)}
+          {verdict(session)}
         </Text>
       </View>
 

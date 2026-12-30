@@ -116,8 +116,9 @@ export default function OnboardingScreen() {
           Conecte sua chave do Gemini
         </Text>
         <Text style={{ ...theme.type.body, color: theme.colors.textMuted, textAlign: 'center' }}>
-          O Alfie usa a IA do Google para criar e avaliar suas entrevistas. A chave é gratuita e
-          leva um minuto para criar.
+          O Alfie usa a IA do Google para criar e avaliar suas entrevistas. Criar a chave é
+          gratuito. No uso gratuito, o Google pode usar o que você envia para melhorar produtos, com
+          revisão humana. Não inclua dados pessoais nem confidenciais.
         </Text>
       </View>
 
